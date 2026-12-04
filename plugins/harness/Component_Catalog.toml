@@ -396,6 +396,21 @@ retire_test = "Retire when usage-report shim_firings for zsh-glob-guard stay nea
 detector = "events:zsh-glob-guard"
 
 [[component]]
+id = "secret-deny-rules"
+kind = "guard"
+source = "scripts/reconcile_shared_settings.py"
+anchor = "Claude can never read a `.env` file, an SSH key, or the agent-secrets store."
+also = [
+  { source = "profile/House Rules.md", anchor = "Never read `.env` files, SSH keys, or the agent-secrets store" },
+]
+
+[[component]]
+id = "worker-scope-check"
+kind = "guard"
+source = "references/verification.md"
+anchor = "checks that every file the worker changed stays inside them"
+
+[[component]]
 id = "dispatch-model-guard"
 kind = "model-shim"
 source = "scripts/dispatch-model-guard.py"
