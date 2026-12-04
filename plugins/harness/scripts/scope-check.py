@@ -81,7 +81,7 @@ def main(argv: list[str]) -> int:
     except SystemExit as stop:
         return 0 if stop.code == 0 else 2
     try:
-        root = Path(git(args.repo, "rev-parse", "--show-toplevel")[0].rstrip("\n")).resolve()
+        root = Path(git(args.repo, "rev-parse", "--show-toplevel")[0].removesuffix("\n")).resolve()
         allowed = [normalize(root, item) for item in args.allow]
         stray = sorted(p for p in changed(str(root), args.base, args.target) if not inside(p, allowed))
     except UsageError as error:

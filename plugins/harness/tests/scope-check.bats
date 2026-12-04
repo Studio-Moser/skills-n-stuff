@@ -120,3 +120,23 @@ setup() {
   [ "$status" -eq 2 ]
   [[ "$output" == *"outside the repository"* ]]
 }
+
+@test "a repository whose name ends in a newline is checked, not its sibling" {
+  odd=$'odd\n'
+  mkdir -p "${BATS_TEST_TMPDIR}/$odd" "${BATS_TEST_TMPDIR}/odd"
+  git -C "${BATS_TEST_TMPDIR}/odd" init -q
+  target="${BATS_TEST_TMPDIR}/$odd"
+  git -C "$target" init -q
+  git -C "$target" config user.email test@example.com
+  git -C "$target" config user.name Test
+  printf 'a\n' > "$target/kept.txt"
+  git -C "$target" add -A
+  git -C "$target" commit -qm base
+  base="$(git -C "$target" rev-parse HEAD)"
+  printf 'x\n' > "$target/stray.txt"
+
+  run "$SCRIPT" --repo "$target" --base "$base" --allow kept.txt
+
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"outside: stray.txt"* ]]
+}
