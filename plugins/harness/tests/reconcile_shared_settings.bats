@@ -34,7 +34,7 @@ PY
 @test "check scans every supplied managed config" {
   good="${BATS_TEST_TMPDIR}/good-settings.json"
   stale="${BATS_TEST_TMPDIR}/stale-settings.json"
-  printf '%s\n' '{"enabledPlugins":{"harness@studio-moser":true},"permissions":{"deny":["Read(//**/.env)","Read(//**/.env.*)","Read(~/.ssh/**)","Read(~/.config/agent-secrets/**)"]}}' > "$good"
+  printf '%s\n' '{"enabledPlugins":{"harness@studio-moser":true},"permissions":{"deny":["Read(//**/.env)","Read(//**/.env.*)","Read(~/.ssh/**)","Read(//**/agent-secrets/**)"]}}' > "$good"
   printf '%s\n' '{"enabledPlugins":{"machine@studio-moser":true}}' > "$stale"
 
   run "$SCRIPT" --check "$good" "$stale"
@@ -66,7 +66,7 @@ PY
       "Read(//**/.env)",
       "Read(//**/.env.*)",
       "Read(~/.ssh/**)",
-      "Read(~/.config/agent-secrets/**)"
+      "Read(//**/agent-secrets/**)"
     ]
   },
   "statusLine": "Harness — ready"
@@ -93,7 +93,7 @@ JSON
 
   run "$SCRIPT" --check "$SETTINGS"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"SETTINGS_PLAN=add $SETTINGS: Read(//**/.env), Read(//**/.env.*), Read(~/.config/agent-secrets/**)"* ]]
+  [[ "$output" == *"SETTINGS_PLAN=add $SETTINGS: Read(//**/.env), Read(//**/.env.*), Read(//**/agent-secrets/**)"* ]]
 
   "$SCRIPT" "$SETTINGS"
   "$SCRIPT" "$SETTINGS"
@@ -109,7 +109,7 @@ assert permissions["deny"] == [
     "Read(~/.ssh/**)",
     "Read(//**/.env)",
     "Read(//**/.env.*)",
-    "Read(~/.config/agent-secrets/**)",
+    "Read(//**/agent-secrets/**)",
 ], permissions["deny"]
 assert permissions["allow"] == ["Read"]
 assert permissions["defaultMode"] == "auto"

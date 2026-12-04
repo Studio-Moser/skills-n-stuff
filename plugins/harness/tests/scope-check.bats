@@ -78,3 +78,45 @@ setup() {
   run "$SCRIPT" --repo "$REPO" --base "$BASE"
   [ "$status" -eq 2 ]
 }
+
+@test "a single star stays within one path segment and a double star spans depth" {
+  mkdir -p "$REPO/src/app/deep"
+  printf 'x\n' > "$REPO/src/app/deep/secret.py"
+
+  run "$SCRIPT" --repo "$REPO" --base "$BASE" --allow 'src/*.py' --allow 'src/app/*.py'
+  [ "$status" -eq 1 ]
+  [ "${lines[1]}" = "outside: src/app/deep/secret.py" ]
+
+  run "$SCRIPT" --repo "$REPO" --base "$BASE" --allow 'src/**/*.py'
+  [ "$status" -eq 0 ]
+}
+
+@test "an empty allowed path is refused instead of allowing everything" {
+  printf 'c2\n' > "$REPO/README.md"
+
+  run "$SCRIPT" --repo "$REPO" --base "$BASE" --allow ''
+
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"an allowed path is empty"* ]]
+}
+
+@test "a carriage return in a file name is kept, not turned into a newline" {
+  name="$(printf 'docs/a\rb.md')"
+  printf 'x\n' > "$REPO/$name"
+
+  run "$SCRIPT" --repo "$REPO" --base "$BASE" --allow "$(printf 'docs/a\nb.md')"
+
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"SCOPE_STATE=outside"* ]]
+}
+
+@test "a relative allowed path with dot segments is normalized, and escaping the repository is refused" {
+  printf 'a2\n' > "$REPO/src/app/main.py"
+
+  run "$SCRIPT" --repo "$REPO" --base "$BASE" --allow src/app/../app
+  [ "$status" -eq 0 ]
+
+  run "$SCRIPT" --repo "$REPO" --base "$BASE" --allow src/../../elsewhere
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"outside the repository"* ]]
+}

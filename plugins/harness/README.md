@@ -58,7 +58,8 @@ does not count them as UNSET.
 
 Every sync keeps four secret deny rules in the shared `settings.json`: no Read of
 a `.env` or `.env.*` file anywhere (`.env.example` included), of `~/.ssh`, or of
-`~/.config/agent-secrets`. Deny rules are checked before allow rules and before the
+any `agent-secrets` directory, wherever `XDG_CONFIG_HOME` puts the store. Deny
+rules are checked before allow rules and before the
 auto-mode classifier, and an allow rule cannot override them. They stop Claude's
 file tools and the shell commands Claude Code recognizes (`cat`, `head`, `sed`, ...);
 a script that opens files itself gets past them unless the sandbox is on. Sync only

@@ -24,7 +24,7 @@ SECRET_DENY = (
     "Read(//**/.env)",
     "Read(//**/.env.*)",
     "Read(~/.ssh/**)",
-    "Read(~/.config/agent-secrets/**)",
+    "Read(//**/agent-secrets/**)",
 )
 
 
