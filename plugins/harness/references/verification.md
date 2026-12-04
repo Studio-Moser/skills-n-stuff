@@ -29,6 +29,23 @@ the result. Run a command-based verification seam in one dedicated tool call so
 its exit status belongs to that seam. Record inspection and other checks in
 separate calls.
 
+## Scope
+
+When an execute request sets `authority.allowed_paths`, the accepting workflow
+checks that every file the worker changed stays inside them, against the same
+target as the outcome check:
+
+```bash
+"$harness/scripts/scope-check.py" --repo "$WORKING_DIRECTORY" --base "$BASE" \
+  [--target "$FIXED_TARGET"] --allow PATH [--allow PATH ...]
+```
+
+`BASE` is the commit the worker started from; omit `--target` to check the working
+tree, untracked files included. `SCOPE_STATE=outside` lists each stray file and is a
+failed outcome, whatever the other checks say: return the work with that list
+instead of accepting it, because an edit outside the agreed paths is where parallel
+work collides.
+
 ## Acceptance gate
 
 `accepted` requires both the delivered outcome and

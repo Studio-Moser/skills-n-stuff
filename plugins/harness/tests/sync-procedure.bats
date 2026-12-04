@@ -180,6 +180,7 @@ EOF
 
   [ "$status" -eq 0 ]
   [[ "$output" == *"Harness sync dry run"* ]] || return 1
+  [[ "$output" == *"Settings:   would add secret deny rules Read(//**/.env), Read(//**/.env.*), Read(~/.ssh/**), Read(~/.config/agent-secrets/**)"* ]] || return 1
   [[ "$output" == *"Ingest:     skipped in dry run"* ]] || return 1
   [[ "$output" == *"Committed:  skipped in dry run"* ]] || return 1
   [ "$(git -C "$AGENTS" rev-parse HEAD)" = "$before_head" ]

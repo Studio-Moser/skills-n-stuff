@@ -56,6 +56,21 @@ so a lookup never silently runs on the session's model. It leaves forks alone, a
 agent types whose definition declares its own `model:`, exactly as the rubric audit
 does not count them as UNSET.
 
+Every sync keeps four secret deny rules in the shared `settings.json`: no Read of
+a `.env` or `.env.*` file anywhere (`.env.example` included), of `~/.ssh`, or of
+`~/.config/agent-secrets`. Deny rules are checked before allow rules and before the
+auto-mode classifier, and an allow rule cannot override them. They stop Claude's
+file tools and the shell commands Claude Code recognizes (`cat`, `head`, `sed`, ...);
+a script that opens files itself gets past them unless the sandbox is on. Sync only
+adds missing rules; your own deny rules stay.
+
+A Claude Code Projects cloud thread starts on a fresh machine and loads none of
+this: no plugin hooks, no `settings.json` permission rules, no deny rules. It does
+load each repository's `CLAUDE.md` and the project's instructions. To carry Harness
+rules into a project, paste the rendered `claude/CLAUDE.md` (under the 16,000-character
+limit) into the project's instructions; the House Rules there state the secret rule
+as text for exactly this case.
+
 Any main model chooses direct execution or a rubric worker using
 [Execution choice](references/routing.md#execution-choice): capability, verifiability,
 and total cost including handoff and verification. Tiny edits stay local; clear
@@ -336,7 +351,8 @@ and confirms a remote is private before the first push.
 | `scripts/sync [--dry-run] [decision flags]` | deterministic sync entry point; orchestrates the helpers, refuses unresolved judgment, and prints the structured result |
 | `scripts/link-plan.sh [repo]` | read-only drift report; exit 1 if any link needs work |
 | `scripts/sync-preflight.sh <repo>` | query and ingest the remote before any reconciliation writer runs |
-| `scripts/reconcile_shared_settings.py [--check] <settings.json> [...]` | enable Harness and remove the retired Machine setting atomically |
+| `scripts/reconcile_shared_settings.py [--check] <settings.json> [...]` | enable Harness, remove the retired Machine setting, and add any missing secret deny rules atomically |
+| `scripts/scope-check.py --repo DIR --base REF [--target REF] --allow PATH ...` | exit 1 and name each changed file outside a request's allowed paths |
 | `scripts/mcp-manifest.sh [--prune-to-local] <claude-user-state.json> <mcp.manifest.json>` | generate the portable MCP manifest (shape with `${VAR}` references, per-host `machines`), migrate a names-only file, or `--check` one |
 | `scripts/mcp-reconcile.sh <repo> <claude-user-state.json> <settings.local.json>` | read-only per-host table and plan lines for `harness:sync`'s match / replace / merge step |
 | `scripts/mcp-secrets.sh export [--stdout] <mcp.manifest.json> <claude-user-state.json>` \| `import <claude-user-state.json>` | move `${VAR}` values between machines without the repo seeing them (repos without rulesync; managed repos use `agent-secrets.py`) |

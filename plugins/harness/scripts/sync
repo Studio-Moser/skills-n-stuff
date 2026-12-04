@@ -554,7 +554,11 @@ def reconcile_settings(repo: Path, claude: Path, scripts: Path, *, check: bool) 
     if not settings.exists():
         return True
     if check:
-        return run([helper(scripts, "reconcile_shared_settings.py"), "--check", str(settings)], check=False).returncode == 0
+        result = run([helper(scripts, "reconcile_shared_settings.py"), "--check", str(settings)], check=False)
+        for line in result.stdout.splitlines():
+            if line.startswith("SETTINGS_PLAN=add "):
+                print(f"  Settings:   would add secret deny rules {line.partition(': ')[2]}")
+        return result.returncode == 0
     run([helper(scripts, "localize-skill-overrides.py"), str(settings), str(claude / "settings.local.json")])
     run([helper(scripts, "reconcile_shared_settings.py"), str(settings)])
     return True
